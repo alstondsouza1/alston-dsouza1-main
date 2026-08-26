@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Layout, GitHub } from "react-feather";
+import { Layout, GitHub, Lock } from "react-feather";
 
 const projects = [
   {
@@ -20,6 +20,7 @@ const projects = [
     ],
     github: "",
     project_site: "",
+    note: "In active development — private repo. Happy to walk through the code or give a demo on request.",
   },
   {
     title: "Running Start Support Portal",
@@ -44,6 +45,7 @@ const projects = [
     tags: ["Python", "REST APIs", "Azure OpenAI", "RAG"],
     github: "",
     project_site: "",
+    note: "Built during my PACCAR Parts internship — internal codebase, so the source is not public.",
   },
   {
     title: "RateMyCourse",
@@ -114,7 +116,18 @@ export default function Projects() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                {project.note && (
+                  <p className="flex items-start gap-2 text-xs leading-relaxed text-gray-400">
+                    <Lock
+                      aria-hidden="true"
+                      size={14}
+                      className="mt-0.5 shrink-0"
+                    />
+                    {project.note}
+                  </p>
+                )}
+
                 {project.project_site && (
                   <a
                     href={project.project_site}

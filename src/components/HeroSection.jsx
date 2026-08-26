@@ -22,9 +22,13 @@ export default function HeroSection() {
       >
         <Image
           src="/images/me.webp"
-          alt="Alston Dsouza"
+          alt="Alston Dsouza standing on a forest canopy walkway"
           fill
           priority
+          sizes="100vw"
+          // Sits behind a 45% black overlay, so compression artifacts are
+          // invisible and the default quality of 75 is wasted bytes.
+          quality={60}
           className="object-cover"
         />
       </motion.div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Instagram, Linkedin, GitHub } from "react-feather";
+import { Linkedin, GitHub } from "react-feather";
 
 export default function AboutSection() {
   const shouldReduceMotion = useReducedMotion();
@@ -23,15 +23,6 @@ export default function AboutSection() {
           <InfoRow label="School" value="Green River College" />
 
           <div className="flex gap-6 pt-4 text-gray-700">
-            <a
-              href="https://www.instagram.com/namastaythefuckawaybitch/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-            >
-              <Instagram className="transition hover:text-pink-500" />
-            </a>
-
             <a
               href="https://www.linkedin.com/in/alstondsouza02"
               target="_blank"

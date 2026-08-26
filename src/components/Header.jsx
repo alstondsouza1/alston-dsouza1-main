@@ -56,7 +56,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-gray-700 bg-gray-950/95 text-white backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex min-h-16 items-center justify-between gap-4">
-          <a href="#main-content" className="font-bold tracking-tight">
+          <a href="/" className="font-bold tracking-tight">
             Alston Dsouza
           </a>
 
@@ -65,7 +65,9 @@ export default function Header() {
             className="rounded p-2 text-white transition hover:bg-gray-800 md:hidden"
             aria-expanded={isMenuOpen}
             aria-controls="primary-navigation"
-            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             onClick={() => setIsMenuOpen((current) => !current)}
           >
             {isMenuOpen ? (
@@ -78,7 +80,7 @@ export default function Header() {
           <nav
             id="primary-navigation"
             aria-label="Primary navigation"
-            className={`absolute left-0 top-full w-full border-b border-gray-700 bg-gray-950 px-4 py-3 shadow-lg md:static md:block md:w-auto md:border-0 md:bg-transparent md:p-0 md:shadow-none ${
+            className={`absolute top-full left-0 w-full border-b border-gray-700 bg-gray-950 px-4 py-3 shadow-lg md:static md:block md:w-auto md:border-0 md:bg-transparent md:p-0 md:shadow-none ${
               isMenuOpen ? "block" : "hidden"
             }`}
           >
