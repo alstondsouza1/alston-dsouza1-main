@@ -103,7 +103,9 @@ export default function Contact() {
       className="bg-gray-900 px-4 py-12 sm:px-10 sm:py-16 md:px-20 md:py-20"
     >
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-4 text-3xl font-bold text-white">Get in touch</h2>
+        <h2 className="section-title mb-4 text-3xl font-bold text-white">
+          Get in touch
+        </h2>
 
         <p className="mb-10 max-w-2xl text-sm leading-relaxed text-gray-300">
           Want to connect, collaborate, or ask about my work? Fill out the form
@@ -134,7 +136,7 @@ export default function Contact() {
                 value={formData.name}
                 autoComplete="name"
                 onChange={handleChange}
-                className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
+                className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
                 required
               />
             </div>
@@ -153,7 +155,7 @@ export default function Contact() {
                 value={formData.email}
                 autoComplete="email"
                 onChange={handleChange}
-                className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
+                className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
                 required
               />
             </div>
@@ -172,7 +174,7 @@ export default function Contact() {
               name="subject"
               value={formData.subject}
               onChange={handleChange}
-              className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
+              className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
               required
             />
           </div>
@@ -190,7 +192,7 @@ export default function Contact() {
               value={formData.message}
               rows="6"
               onChange={handleChange}
-              className="w-full rounded border border-gray-600 bg-gray-800 p-4 text-white transition outline-none focus:border-white"
+              className="w-full rounded-lg border border-gray-600 bg-gray-800 p-4 text-white transition outline-none focus:border-white"
               required
             />
           </div>
@@ -219,7 +221,7 @@ export default function Contact() {
           <button
             type="submit"
             disabled={isSending}
-            className="rounded border border-gray-300 px-8 py-4 font-bold text-white transition hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg border border-gray-300 px-8 py-4 font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSending ? "Sending..." : "Send Message"}
           </button>

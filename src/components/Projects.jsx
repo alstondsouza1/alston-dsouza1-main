@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Layout, GitHub, Lock } from "react-feather";
 import { projects } from "@/data/projects";
 import { useInView } from "@/lib/useInView";
@@ -11,10 +10,10 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="bg-gray-100 px-4 py-12 sm:px-10 sm:py-16 md:px-20 md:py-20 dark:bg-gray-900"
+      className="bg-gray-100 px-4 py-12 sm:px-10 sm:py-16 md:px-20 md:py-20"
     >
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-8 text-3xl font-bold text-gray-800 dark:text-gray-100">
+        <h2 className="section-title mb-8 text-3xl font-bold text-gray-800">
           Projects
         </h2>
 
@@ -27,14 +26,7 @@ export default function Projects() {
               style={{ "--reveal-delay": `${index * 120}ms` }}
               className="reveal flex h-full flex-col rounded-xl bg-gray-800 p-6 text-white shadow transition hover:-translate-y-1 hover:shadow-xl"
             >
-              <h3 className="mb-4 text-xl font-bold">
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className="rounded underline decoration-gray-600 underline-offset-4 transition hover:decoration-white"
-                >
-                  {project.title}
-                </Link>
-              </h3>
+              <h3 className="mb-4 text-xl font-bold">{project.title}</h3>
 
               <p className="mb-5 flex-1 text-sm leading-relaxed text-gray-300">
                 {project.description}
@@ -86,14 +78,6 @@ export default function Projects() {
                     Source code
                   </a>
                 )}
-
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className="inline-flex items-center gap-2 rounded border border-gray-600 px-3 py-2 text-sm transition hover:border-white hover:text-white"
-                >
-                  Details
-                  <span aria-hidden="true">→</span>
-                </Link>
               </div>
             </article>
           ))}

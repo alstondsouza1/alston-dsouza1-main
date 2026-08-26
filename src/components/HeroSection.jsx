@@ -45,14 +45,14 @@ export default function HeroSection() {
         >
           <a
             href="#projects"
-            className="rounded-full bg-white px-6 py-3 font-bold text-black transition hover:bg-gray-300"
+            className="rounded-full bg-white px-6 py-3 font-bold text-black transition hover:-translate-y-0.5 hover:bg-gray-300"
           >
             View Projects
           </a>
 
           <a
             href="#contact"
-            className="rounded-full border border-white px-6 py-3 font-bold text-white transition hover:bg-white hover:text-black"
+            className="rounded-full border border-white px-6 py-3 font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-black"
           >
             Contact Me
           </a>
