@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 
 const MAX_MESSAGE_LENGTH = 300;
-const ALLOWED_SOURCES = new Set(["app-boundary", "global-boundary", "contact-form"]);
+const ALLOWED_SOURCES = new Set([
+  "app-boundary",
+  "global-boundary",
+  "contact-form",
+]);
 
 function redactSensitiveText(value) {
   return value
-    .replace(
-      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi,
-      "[redacted-email]"
-    )
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted-email]")
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
     .replace(/[A-Za-z0-9_-]{32,}/g, "[redacted-token]");
 }

@@ -1,18 +1,13 @@
 "use client";
 
-import emailjs from "@emailjs/browser";
 import { useRef, useState } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
 import { reportClientError } from "@/lib/reportClientError";
 
 export default function Contact() {
   const contactEmail = "alstondsouza35@gmail.com";
-  const formRef = useRef(null);
   const recaptchaRef = useRef(null);
 
-  const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-  const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-  const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
   const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
   const [formData, setFormData] = useState({
@@ -56,18 +51,13 @@ export default function Contact() {
       return;
     }
 
-    if (!email.includes("@")) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setStatus("Please enter a valid email address.");
       return;
     }
 
-    if (!serviceId || !templateId || !publicKey) {
-      setStatus("EmailJS is not configured yet.");
-      return;
-    }
-
     if (!recaptchaSiteKey) {
-      setStatus("reCAPTCHA site key is missing.");
+      setStatus("The contact form is not available right now.");
       return;
     }
 
@@ -79,21 +69,29 @@ export default function Contact() {
     try {
       setIsSending(true);
 
-      await emailjs.sendForm(serviceId, templateId, formRef.current, {
-        publicKey,
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, captchaToken }),
       });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        // The route returns visitor-safe copy; provider details stay server-side.
+        setStatus(result.error || "Something went wrong. Please try again.");
+        recaptchaRef.current?.reset();
+        setCaptchaToken("");
+        return;
+      }
 
       setStatus("Message sent successfully!");
       resetForm();
     } catch (error) {
-      console.error("EmailJS Full Error:", error);
       reportClientError(error, { source: "contact-form" });
-
-      setStatus(
-        error?.text
-          ? `EmailJS error: ${error.text}`
-          : "Something went wrong. Please try again."
-      );
+      setStatus("Something went wrong. Please try again.");
+      recaptchaRef.current?.reset();
+      setCaptchaToken("");
     } finally {
       setIsSending(false);
     }
@@ -120,14 +118,13 @@ export default function Contact() {
           .
         </p>
 
-        <form
-          ref={formRef}
-          onSubmit={handleSubmit}
-          className="max-w-3xl space-y-6"
-        >
+        <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-2">
-              <label htmlFor="contact-name" className="block text-sm text-white">
+              <label
+                htmlFor="contact-name"
+                className="block text-sm text-white"
+              >
                 Name
               </label>
               <input
@@ -137,13 +134,16 @@ export default function Contact() {
                 value={formData.name}
                 autoComplete="name"
                 onChange={handleChange}
-                className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white outline-none transition focus:border-white"
+                className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="contact-email" className="block text-sm text-white">
+              <label
+                htmlFor="contact-email"
+                className="block text-sm text-white"
+              >
                 Email
               </label>
               <input
@@ -153,14 +153,17 @@ export default function Contact() {
                 value={formData.email}
                 autoComplete="email"
                 onChange={handleChange}
-                className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white outline-none transition focus:border-white"
+                className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
                 required
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="contact-subject" className="block text-sm text-white">
+            <label
+              htmlFor="contact-subject"
+              className="block text-sm text-white"
+            >
               Subject
             </label>
             <input
@@ -169,13 +172,16 @@ export default function Contact() {
               name="subject"
               value={formData.subject}
               onChange={handleChange}
-              className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white outline-none transition focus:border-white"
+              className="w-full rounded border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
               required
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="contact-message" className="block text-sm text-white">
+            <label
+              htmlFor="contact-message"
+              className="block text-sm text-white"
+            >
               Message
             </label>
             <textarea
@@ -184,17 +190,19 @@ export default function Contact() {
               value={formData.message}
               rows="6"
               onChange={handleChange}
-              className="w-full rounded border border-gray-600 bg-gray-800 p-4 text-white outline-none transition focus:border-white"
+              className="w-full rounded border border-gray-600 bg-gray-800 p-4 text-white transition outline-none focus:border-white"
               required
             />
           </div>
 
-          <ReCAPTCHA
-            ref={recaptchaRef}
-            sitekey={recaptchaSiteKey}
-            onChange={(token) => setCaptchaToken(token || "")}
-            onExpired={() => setCaptchaToken("")}
-          />
+          {recaptchaSiteKey && (
+            <ReCAPTCHA
+              ref={recaptchaRef}
+              sitekey={recaptchaSiteKey}
+              onChange={(token) => setCaptchaToken(token || "")}
+              onExpired={() => setCaptchaToken("")}
+            />
+          )}
 
           <p
             aria-live="polite"
