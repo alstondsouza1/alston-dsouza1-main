@@ -1,4 +1,14 @@
 import { NextResponse } from "next/server";
+import { createRateLimiter, getClientKey } from "@/lib/rateLimit";
+
+// This endpoint is public and unauthenticated, so without a cap anyone could
+// POST in a loop and flood the server logs. Genuine boundary hits are rare —
+// a handful per client per window is plenty.
+const isRateLimited = createRateLimiter({
+  name: "client-error",
+  windowMs: 10 * 60 * 1000,
+  max: 20,
+});
 
 const MAX_MESSAGE_LENGTH = 300;
 const ALLOWED_SOURCES = new Set([
@@ -15,6 +25,12 @@ function redactSensitiveText(value) {
 }
 
 export async function POST(request) {
+  if (isRateLimited(getClientKey(request))) {
+    // Drop silently. The client already ignores this response, and telling a
+    // flooder they hit a limit is not useful.
+    return NextResponse.json({ received: false }, { status: 429 });
+  }
+
   let body;
 
   try {

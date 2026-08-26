@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createRateLimiter, getClientKey } from "@/lib/rateLimit";
 
 const LIMITS = {
   name: 100,
@@ -7,44 +8,11 @@ const LIMITS = {
   message: 5000,
 };
 
-// Best-effort throttle. Serverless instances are recycled and not shared, so
-// this slows down casual abuse rather than guaranteeing a global rate limit.
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
-const recentRequests = new Map();
-
-function isRateLimited(clientKey, now) {
-  const timestamps = (recentRequests.get(clientKey) || []).filter(
-    (timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS
-  );
-
-  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
-    recentRequests.set(clientKey, timestamps);
-    return true;
-  }
-
-  timestamps.push(now);
-  recentRequests.set(clientKey, timestamps);
-
-  // Keep the map from growing without bound on a long-lived instance.
-  if (recentRequests.size > 5000) {
-    for (const [key, values] of recentRequests) {
-      if (
-        values.every((timestamp) => now - timestamp >= RATE_LIMIT_WINDOW_MS)
-      ) {
-        recentRequests.delete(key);
-      }
-    }
-  }
-
-  return false;
-}
-
-function getClientKey(request) {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) return forwardedFor.split(",")[0].trim();
-  return request.headers.get("x-real-ip") || "unknown";
-}
+const isRateLimited = createRateLimiter({
+  name: "contact",
+  windowMs: 10 * 60 * 1000,
+  max: 5,
+});
 
 function readField(value, maxLength) {
   if (typeof value !== "string") return "";
