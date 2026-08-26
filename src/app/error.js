@@ -12,7 +12,7 @@ export default function Error({ error, reset }) {
   }, [error]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-950 px-6 text-center text-white">
+    <main className="flex min-h-dvh items-center justify-center bg-gray-950 px-6 text-center text-white">
       <div className="max-w-lg">
         <h1 className="text-3xl font-bold">Something went wrong</h1>
         <p className="mt-4 text-gray-300">

@@ -6,7 +6,7 @@ export const metadata = {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-950 px-6 text-center text-white">
+    <main className="flex min-h-dvh items-center justify-center bg-gray-950 px-6 text-center text-white">
       <div className="max-w-lg">
         <p className="text-sm font-bold tracking-widest text-gray-400">404</p>
 

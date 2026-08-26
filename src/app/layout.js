@@ -15,6 +15,9 @@ export const metadata = {
   title: "Alston Dsouza | Software Developer",
   description:
     "Portfolio of Alston Dsouza, a recent software development graduate building full-stack web apps, AI tools, and backend systems.",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
     icon: "/favicon-simple.svg",
   },
@@ -98,6 +101,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={geistMono.className}>
+        {/* Scroll reveals start at opacity 0 and are un-hidden by JS. Without
+            this, a visitor with JS disabled would see empty sections. */}
+        <noscript>
+          <style>{`.reveal{opacity:1 !important;transform:none !important}`}</style>
+        </noscript>
+
         {children}
         <script
           type="application/ld+json"

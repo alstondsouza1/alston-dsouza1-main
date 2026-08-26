@@ -5,6 +5,15 @@
   --foreground: #171717;
 }
 
+/* Tailwind v4's `dark:` variant follows prefers-color-scheme by default, so
+   the tokens and the utility variants stay in sync with no config. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #030712;
+    --foreground: #ededed;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -44,9 +53,49 @@ textarea {
   outline-offset: 3px;
 }
 
+/* Entrance + scroll-reveal animations. These replace framer-motion; see
+   src/lib/useInView.js and src/lib/useParallax.js for the JS side. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.7s ease-out both;
+}
+
+/* Staggered children: the delay is set inline per index. */
+.reveal {
+  opacity: 0;
+  transform: translateY(25px);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* Never leave content hidden when motion is suppressed. */
+  .reveal,
+  .animate-rise {
+    opacity: 1;
+    transform: none;
+    animation: none;
   }
 
   *,

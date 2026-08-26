@@ -1,24 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { useParallax } from "@/lib/useParallax";
 
 export default function HeroSection() {
-  const shouldReduceMotion = useReducedMotion();
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 500], [0, 160]);
-  const entrance = shouldReduceMotion ? false : { opacity: 0, y: 30 };
+  const parallaxRef = useParallax({ distance: 160, over: 500 });
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden">
-      <motion.div
-        style={{ y: shouldReduceMotion ? 0 : y }}
-        className="absolute inset-0 z-0"
+    <section className="relative min-h-dvh w-full overflow-hidden">
+      <div
+        ref={parallaxRef}
+        className="absolute inset-0 z-0 will-change-transform"
       >
         <Image
           src="/images/me.webp"
@@ -31,34 +23,25 @@ export default function HeroSection() {
           quality={60}
           className="object-cover"
         />
-      </motion.div>
+      </div>
 
       <div className="absolute inset-0 z-10 bg-black/45" />
 
-      <div className="relative z-20 flex min-h-screen flex-col items-center justify-center px-6 text-center text-white">
-        <motion.h1
-          className="text-4xl font-bold sm:text-5xl md:text-6xl"
-          initial={entrance}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.7 }}
-        >
+      <div className="relative z-20 flex min-h-dvh flex-col items-center justify-center px-6 text-center text-white">
+        <h1 className="animate-rise text-4xl font-bold sm:text-5xl md:text-6xl">
           Hello, I am Alston!
-        </motion.h1>
+        </h1>
 
-        <motion.p
-          className="mt-4 max-w-2xl text-base sm:text-lg md:text-xl"
-          initial={entrance}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.9 }}
+        <p
+          className="animate-rise mt-4 max-w-2xl text-base sm:text-lg md:text-xl"
+          style={{ animationDelay: "120ms" }}
         >
           Software Developer, Digital Communicator, and Recent Graduate
-        </motion.p>
+        </p>
 
-        <motion.div
-          className="mt-8 flex flex-wrap justify-center gap-4"
-          initial={entrance}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 1.1 }}
+        <div
+          className="animate-rise mt-8 flex flex-wrap justify-center gap-4"
+          style={{ animationDelay: "240ms" }}
         >
           <a
             href="#projects"
@@ -73,7 +56,7 @@ export default function HeroSection() {
           >
             Contact Me
           </a>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

@@ -1,19 +1,17 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { Linkedin, GitHub } from "react-feather";
+import { useInView } from "@/lib/useInView";
 
 export default function AboutSection() {
-  const shouldReduceMotion = useReducedMotion();
+  const { ref, inView } = useInView();
 
   return (
-    <motion.section
+    <section
+      ref={ref}
+      data-visible={inView}
       id="about"
-      className="bg-white px-6 py-16"
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: shouldReduceMotion ? 0 : 0.6 }}
+      className="reveal bg-white px-6 py-16 dark:bg-gray-950"
     >
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-10 md:flex-row">
         <div className="w-full flex-1 space-y-4">
@@ -22,7 +20,7 @@ export default function AboutSection() {
           <InfoRow label="Location" value="Seattle, Washington" />
           <InfoRow label="School" value="Green River College" />
 
-          <div className="flex gap-6 pt-4 text-gray-700">
+          <div className="flex gap-6 pt-4 text-gray-700 dark:text-gray-300">
             <a
               href="https://www.linkedin.com/in/alstondsouza02"
               target="_blank"
@@ -43,9 +41,9 @@ export default function AboutSection() {
           </div>
         </div>
 
-        <div className="w-full flex-1 space-y-6 text-gray-600">
+        <div className="w-full flex-1 space-y-6 text-gray-600 dark:text-gray-400">
           <div>
-            <h2 className="mb-4 text-3xl font-bold text-gray-800">
+            <h2 className="mb-4 text-3xl font-bold text-gray-800 dark:text-gray-100">
               A little bit about me...
             </h2>
 
@@ -73,21 +71,23 @@ export default function AboutSection() {
           <a
             href="/AlstonDsouza_Resume.pdf"
             download
-            className="inline-block rounded border border-gray-700 px-6 py-3 font-bold text-gray-800 transition hover:bg-gray-800 hover:text-white"
+            className="inline-block rounded border border-gray-700 px-6 py-3 font-bold text-gray-800 transition hover:bg-gray-800 hover:text-white dark:text-gray-100"
           >
             Download Resume
           </a>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
 
 function InfoRow({ label, value }) {
   return (
-    <div className="flex justify-between gap-6 border-b border-gray-300 pb-3">
-      <span className="font-bold text-black">{label}:</span>
-      <span className="text-right text-gray-500">{value}</span>
+    <div className="flex justify-between gap-6 border-b border-gray-300 pb-3 dark:border-gray-700">
+      <span className="font-bold text-black dark:text-white">{label}:</span>
+      <span className="text-right text-gray-500 dark:text-gray-400">
+        {value}
+      </span>
     </div>
   );
 }
