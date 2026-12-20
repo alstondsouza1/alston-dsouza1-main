@@ -15,6 +15,7 @@ export const metadata = {
 };
 
 function ProjectCard({ project, className = "" }) {
+  const featured = className.includes("featured-project-primary");
   return (
     <article className={`simple-project ${className}`}>
       {project.image && (
@@ -25,6 +26,8 @@ function ProjectCard({ project, className = "" }) {
             fill
             sizes="(max-width: 700px) 92vw, 45vw"
             quality={75}
+            loading={featured ? "eager" : "lazy"}
+            fetchPriority={featured ? "high" : "auto"}
           />
         </div>
       )}

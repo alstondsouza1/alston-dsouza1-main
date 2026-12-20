@@ -7,6 +7,8 @@ export default function sitemap() {
     "/projects",
     "/experience",
     "/about",
+    "/guide",
+    "/os",
     "/resumes",
     "/contact",
     "/operations",
