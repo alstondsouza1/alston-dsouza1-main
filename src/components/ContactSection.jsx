@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import ReCAPTCHA from "react-google-recaptcha";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { mountContactCaptcha } from "@/lib/contactCaptcha";
 import { CONTACT_LIMITS, validateContact } from "@/lib/contactValidation";
 import { reportClientError } from "@/lib/reportClientError";
 import { isRecaptchaHostAllowed } from "@/lib/recaptchaHosts";
@@ -43,17 +43,45 @@ export default function Contact() {
     () => null
   );
   const captchaHostChecked = captchaHostAllowed !== null;
-  const [captchaUnavailable, setCaptchaUnavailable] = useState(false);
+  const containerRef = useRef(null);
+  const [attempt, setAttempt] = useState(0);
+  const [verification, setVerification] = useState({
+    state: "loading",
+    token: "",
+  });
+  const { state, token: captchaToken } = verification;
+  const configured = Boolean(recaptchaSiteKey && captchaHostAllowed);
+  const captchaUnavailable =
+    (captchaHostChecked && !configured) || state === "unavailable";
+
+  useEffect(() => {
+    if (!configured) return;
+    const widget = mountContactCaptcha(
+      containerRef.current,
+      recaptchaSiteKey,
+      (state, token = "") => {
+        setVerification({ state, token });
+      }
+    );
+    recaptchaRef.current = widget;
+    return () => {
+      widget.dispose();
+      recaptchaRef.current = null;
+    };
+  }, [configured, recaptchaSiteKey, attempt]);
   const [formData, setFormData] = useState(emptyForm);
   const [errors, setErrors] = useState({});
-  const [captchaToken, setCaptchaToken] = useState("");
+
   const [status, setStatus] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const captchaReady = isContactVerificationAvailable({
-    siteKey: recaptchaSiteKey,
-    hostnameAllowed: captchaHostAllowed,
-    unavailable: captchaUnavailable,
-  });
+  const canSubmit =
+    state === "verified" &&
+    Boolean(captchaToken?.trim()) &&
+    isContactVerificationAvailable({
+      siteKey: recaptchaSiteKey,
+      hostnameAllowed: captchaHostAllowed,
+      unavailable: captchaUnavailable,
+    });
 
   function showErrors(nextErrors) {
     setErrors(nextErrors);
@@ -71,12 +99,7 @@ export default function Contact() {
       return;
     }
     setErrors({});
-    if (
-      !recaptchaSiteKey ||
-      !captchaHostAllowed ||
-      captchaUnavailable ||
-      !captchaToken
-    ) {
+    if (!canSubmit || !captchaToken) {
       setStatus(
         recaptchaSiteKey && captchaHostAllowed && !captchaUnavailable
           ? "Please complete the CAPTCHA."
@@ -97,20 +120,15 @@ export default function Contact() {
       if (!response.ok) {
         if (result.fields) showErrors(result.fields);
         setStatus(result.error || "Something went wrong. Please try again.");
-        recaptchaRef.current?.reset();
-        setCaptchaToken("");
         return;
       }
       setStatus("Message sent successfully!");
       setFormData(emptyForm);
-      setCaptchaToken("");
-      recaptchaRef.current?.reset();
     } catch (error) {
       reportClientError(error, { source: "contact-form" });
       setStatus("Something went wrong. Please try again.");
-      recaptchaRef.current?.reset();
-      setCaptchaToken("");
     } finally {
+      recaptchaRef.current?.reset();
       sendingRef.current = false;
       setIsSending(false);
     }
@@ -172,41 +190,59 @@ export default function Contact() {
               </div>
             );
           })}
-          {!captchaHostChecked ? (
-            <p
-              id="contact-captcha-status"
-              className="ds-secondary text-sm"
-              role="status"
-            >
-              Preparing secure verification…
-            </p>
-          ) : recaptchaSiteKey && captchaHostAllowed && !captchaUnavailable ? (
-            <div className="captcha-wrap">
-              <ReCAPTCHA
-                ref={recaptchaRef}
-                sitekey={recaptchaSiteKey}
-                onChange={(token) => setCaptchaToken(token || "")}
-                onExpired={() => setCaptchaToken("")}
-                onErrored={() => {
-                  setCaptchaUnavailable(true);
-                  setCaptchaToken("");
-                }}
-              />
-            </div>
-          ) : (
+          <div
+            id="contact-captcha-status"
+            tabIndex={-1}
+            role="status"
+            aria-atomic="true"
+            className={
+              captchaUnavailable
+                ? "captcha-unavailable"
+                : "ds-secondary text-sm"
+            }
+          >
+            {captchaUnavailable ? (
+              <>
+                <p>
+                  Secure verification is unavailable right now. Please email me
+                  directly instead.
+                </p>
+                <a href={`mailto:${contactEmail}?subject=Portfolio%20inquiry`}>
+                  Email Alston directly
+                </a>
+                {configured && (
+                  <button
+                    type="button"
+                    className="ml-3 underline"
+                    onClick={() => {
+                      setStatus("");
+                      setVerification({ state: "loading", token: "" });
+                      setAttempt((value) => value + 1);
+                      document
+                        .getElementById("contact-captcha-status")
+                        ?.focus();
+                    }}
+                  >
+                    Retry verification
+                  </button>
+                )}
+              </>
+            ) : state === "loading" ? (
+              "Preparing secure verification…"
+            ) : state === "expired" ? (
+              "Verification expired. Please complete the CAPTCHA again."
+            ) : state === "verified" ? (
+              "Verification complete."
+            ) : (
+              "Please complete the CAPTCHA."
+            )}
+          </div>
+          {configured && (
             <div
-              id="contact-captcha-status"
-              className="captcha-unavailable"
-              role="status"
-            >
-              <p>
-                Secure verification is unavailable right now. Please email me
-                directly instead.
-              </p>
-              <a href={`mailto:${contactEmail}?subject=Portfolio%20inquiry`}>
-                Email Alston directly
-              </a>
-            </div>
+              className="captcha-wrap"
+              ref={containerRef}
+              hidden={captchaUnavailable}
+            />
           )}
           <p
             ref={statusRef}
@@ -223,18 +259,13 @@ export default function Contact() {
           </p>
           <button
             type="submit"
-            disabled={isSending || !captchaReady}
-            aria-describedby={
-              !captchaReady ? "contact-captcha-status" : undefined
-            }
+            disabled={isSending || !canSubmit}
+            aria-describedby={!canSubmit ? "contact-captcha-status" : undefined}
             className="ds-button disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSending ? "Sending..." : "Send Message"}
           </button>
-          {(!captchaHostChecked ||
-            (recaptchaSiteKey &&
-              captchaHostAllowed &&
-              !captchaUnavailable)) && (
+          {!captchaUnavailable && (
             <a
               href={`mailto:${contactEmail}?subject=Portfolio%20inquiry`}
               className="ds-primary ml-4 inline-block rounded px-2 py-4 font-bold underline decoration-[var(--accent)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--text-primary)]"
