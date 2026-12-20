@@ -2,68 +2,68 @@ import localFont from "next/font/local";
 import "../styles/globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
+import { homeTitle, homeDescription, socialImage } from "@/lib/seo";
+import { siteUrl } from "@/lib/siteUrl";
 
-const geistMono = localFont({
-  src: "./geist-mono-latin.woff2",
-  variable: "--font-space-mono",
+const geistSans = localFont({
+  src: "./geist-sans-latin.woff2",
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
+const geistMono = localFont({
+  src: "./geist-mono-latin.woff2",
+  variable: "--font-geist-mono",
+  display: "swap",
+});
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Alston Dsouza | Software Developer",
-  description:
-    "Portfolio of Alston Dsouza, a recent software development graduate building full-stack web apps, AI tools, and backend systems.",
-  icons: {
-    icon: "/favicon-simple.svg",
-  },
-  keywords: [
-    "Alston Dsouza",
-    "Software Developer",
-    "Portfolio",
-    "React",
-    "Next.js",
-    "Java",
-    "Node.js",
-    "Docker",
-    "AI",
-  ],
+  title: homeTitle,
+  description: homeDescription,
+  alternates: { canonical: "/" },
+  icons: { icon: "/favicon-simple.svg" },
   authors: [{ name: "Alston Dsouza" }],
   openGraph: {
     type: "website",
     url: "/",
-    title: "Alston Dsouza | Software Developer",
-    description:
-      "Full-stack, backend, and AI projects by software developer Alston Dsouza.",
+    title: homeTitle,
+    description: homeDescription,
     siteName: "Alston Dsouza Portfolio",
     images: [
       {
-        url: "/og-image.jpg",
+        url: socialImage,
         width: 1200,
         height: 630,
-        alt: "Alston Dsouza, Software Developer",
+        alt: "Alston Dsouza: Building systems. Connecting people. Delivering impact.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Alston Dsouza | Software Developer",
-    description:
-      "Full-stack, backend, and AI projects by software developer Alston Dsouza.",
-    images: ["/og-image.jpg"],
+    title: homeTitle,
+    description: homeDescription,
+    images: [socialImage],
   },
+};
+
+export const viewport = {
+  themeColor: "#030712",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body className={geistMono.className}>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("portfolio-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body
+        className={`${geistSans.className} ${geistSans.variable} ${geistMono.variable}`}
+      >
         {children}
         <SpeedInsights />
         <Analytics />
