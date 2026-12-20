@@ -16,7 +16,7 @@ export default function Error({ error, reset }) {
       <div className="max-w-lg">
         <h1 className="text-3xl font-bold">Something went wrong</h1>
         <p className="mt-4 text-gray-300">
-          The issue was recorded without collecting personal information.
+          Please retry or contact me directly if the issue continues.
         </p>
         <button
           type="button"

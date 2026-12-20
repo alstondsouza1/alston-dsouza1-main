@@ -26,16 +26,14 @@ const validBody = {
 let ipCounter = 0;
 function request(body, { ip } = {}) {
   const clientIp = ip ?? `10.0.0.${++ipCounter}`;
-  return {
+  return new Request("http://localhost/api/contact", {
+    method: "POST",
     headers: {
-      get: (key) =>
-        key.toLowerCase() === "x-vercel-forwarded-for" ? clientIp : null,
+      "content-type": "application/json",
+      "x-vercel-forwarded-for": clientIp,
     },
-    json: async () => {
-      if (typeof body === "string") throw new Error("invalid json");
-      return body;
-    },
-  };
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
 }
 
 /** Stubs fetch: captcha verdict first, then the EmailJS response. */
@@ -114,7 +112,7 @@ describe("input validation", () => {
   ])("rejects a blank %s", async (_field, body) => {
     const res = await POST(request(body));
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toMatch(/fill out all fields/i);
+    expect((await res.json()).fields[_field]).toMatch(/required/i);
   });
 
   it("treats whitespace-only fields as blank", async () => {
@@ -132,7 +130,7 @@ describe("input validation", () => {
     async (email) => {
       const res = await POST(request({ ...validBody, email }));
       expect(res.status).toBe(400);
-      expect((await res.json()).error).toMatch(/valid email/i);
+      expect((await res.json()).fields.email).toMatch(/valid email/i);
     }
   );
 
@@ -143,16 +141,13 @@ describe("input validation", () => {
     expect((await res.json()).error).toMatch(/CAPTCHA/i);
   });
 
-  it("caps oversized fields rather than forwarding them whole", async () => {
-    global.fetch = stubFetch();
-    await POST(request({ ...validBody, message: "x".repeat(9000) }));
-
-    const emailCall = global.fetch.mock.calls.find(
-      ([url]) => String(url) === EMAILJS
+  it("rejects oversized fields without sending email", async () => {
+    const res = await POST(
+      request({ ...validBody, message: "x".repeat(9000) })
     );
-    const sent = JSON.parse(emailCall[1].body);
-
-    expect(sent.template_params.message.length).toBe(5000);
+    expect(res.status).toBe(400);
+    expect((await res.json()).fields.message).toMatch(/5000/);
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });
 
@@ -168,7 +163,7 @@ describe("captcha verification", () => {
 
     expect(params.get("secret")).toBe("test-secret");
     expect(params.get("response")).toBe("token-from-widget");
-    expect(params.get("remoteip")).toBe("9.9.9.9");
+    expect(params.has("remoteip")).toBe(false);
   });
 
   it("rejects the submission when Google says the token is bad", async () => {
@@ -193,7 +188,7 @@ describe("captcha verification", () => {
     expect(emailCalls).toHaveLength(0);
   });
 
-  it("logs Google's error codes so a bad secret is diagnosable", async () => {
+  it("logs a generic captcha rejection without provider details", async () => {
     global.fetch = stubFetch({
       captchaOk: false,
       codes: ["invalid-input-secret"],
@@ -202,7 +197,7 @@ describe("captcha verification", () => {
     await POST(request(validBody));
 
     expect(console.error).toHaveBeenCalledWith(
-      expect.stringContaining("invalid-input-secret")
+      expect.stringContaining("captcha_rejected")
     );
   });
 

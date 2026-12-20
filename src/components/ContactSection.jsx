@@ -2,100 +2,84 @@
 
 import { useRef, useState } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
+import { CONTACT_LIMITS, validateContact } from "@/lib/contactValidation";
 import { reportClientError } from "@/lib/reportClientError";
+
+const emptyForm = { name: "", email: "", subject: "", message: "" };
+const inputs = [
+  { name: "name", label: "Name", autoComplete: "name" },
+  { name: "email", label: "Email", autoComplete: "email", inputMode: "email" },
+  { name: "subject", label: "Subject" },
+  { name: "message", label: "Message", multiline: true },
+];
 
 export default function Contact() {
   const contactEmail = "alstondsouza35@gmail.com";
   const recaptchaRef = useRef(null);
-
+  const sendingRef = useRef(false);
+  const statusRef = useRef(null);
   const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
-
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-
+  const [formData, setFormData] = useState(emptyForm);
+  const [errors, setErrors] = useState({});
   const [captchaToken, setCaptchaToken] = useState("");
   const [status, setStatus] = useState("");
   const [isSending, setIsSending] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData((current) => ({
-      ...current,
-      [e.target.name]: e.target.value,
-    }));
-  };
+  function showErrors(nextErrors) {
+    setErrors(nextErrors);
+    const first = inputs.find(({ name }) => nextErrors[name]);
+    if (first) document.getElementById(`contact-${first.name}`)?.focus();
+  }
 
-  const resetForm = () => {
-    setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
-
-    setCaptchaToken("");
-    recaptchaRef.current?.reset();
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sendingRef.current) return;
     setStatus("");
-
-    const { name, email, subject, message } = formData;
-
-    if (!name.trim() || !email.trim() || !subject.trim() || !message.trim()) {
-      setStatus("Please fill out all fields.");
+    const { errors: validationErrors } = validateContact(formData);
+    if (Object.keys(validationErrors).length) {
+      showErrors(validationErrors);
       return;
     }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setStatus("Please enter a valid email address.");
+    setErrors({});
+    if (!recaptchaSiteKey || !captchaToken) {
+      setStatus(
+        recaptchaSiteKey
+          ? "Please complete the CAPTCHA."
+          : "The contact form is not available right now."
+      );
+      statusRef.current?.focus();
       return;
     }
-
-    if (!recaptchaSiteKey) {
-      setStatus("The contact form is not available right now.");
-      return;
-    }
-
-    if (!captchaToken) {
-      setStatus("Please complete the CAPTCHA.");
-      return;
-    }
-
+    sendingRef.current = true;
+    setIsSending(true);
     try {
-      setIsSending(true);
-
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...formData, captchaToken }),
       });
-
       const result = await response.json().catch(() => ({}));
-
       if (!response.ok) {
-        // The route returns visitor-safe copy; provider details stay server-side.
+        if (result.fields) showErrors(result.fields);
         setStatus(result.error || "Something went wrong. Please try again.");
         recaptchaRef.current?.reset();
         setCaptchaToken("");
         return;
       }
-
       setStatus("Message sent successfully!");
-      resetForm();
+      setFormData(emptyForm);
+      setCaptchaToken("");
+      recaptchaRef.current?.reset();
     } catch (error) {
       reportClientError(error, { source: "contact-form" });
       setStatus("Something went wrong. Please try again.");
       recaptchaRef.current?.reset();
       setCaptchaToken("");
     } finally {
+      sendingRef.current = false;
       setIsSending(false);
     }
-  };
+  }
 
   return (
     <section
@@ -106,7 +90,6 @@ export default function Contact() {
         <h2 className="section-title mb-4 text-3xl font-bold text-white">
           Get in touch
         </h2>
-
         <p className="mb-10 max-w-2xl text-sm leading-relaxed text-gray-300">
           Want to connect, collaborate, or ask about my work? Fill out the form
           below and I will get back to you. If the form is unavailable, email me
@@ -119,84 +102,65 @@ export default function Contact() {
           </a>
           .
         </p>
-
-        <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="max-w-3xl space-y-6"
+        >
           <div className="grid gap-6 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label
-                htmlFor="contact-name"
-                className="block text-sm text-white"
-              >
-                Name
-              </label>
-              <input
-                id="contact-name"
-                type="text"
-                name="name"
-                value={formData.name}
-                autoComplete="name"
-                onChange={handleChange}
-                className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label
-                htmlFor="contact-email"
-                className="block text-sm text-white"
-              >
-                Email
-              </label>
-              <input
-                id="contact-email"
-                type="email"
-                name="email"
-                value={formData.email}
-                autoComplete="email"
-                onChange={handleChange}
-                className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
-                required
-              />
-            </div>
+            {inputs.map(({ name, label, multiline, ...attributes }) => {
+              const Component = multiline ? "textarea" : "input";
+              return (
+                <div
+                  key={name}
+                  className={
+                    name === "name" || name === "email"
+                      ? "space-y-2"
+                      : "space-y-2 sm:col-span-2"
+                  }
+                >
+                  <label
+                    htmlFor={`contact-${name}`}
+                    className="block text-sm text-white"
+                  >
+                    {label} (required)
+                  </label>
+                  <Component
+                    id={`contact-${name}`}
+                    name={name}
+                    {...attributes}
+                    rows={multiline ? 6 : undefined}
+                    value={formData[name]}
+                    maxLength={CONTACT_LIMITS[name]}
+                    required
+                    aria-invalid={errors[name] ? "true" : undefined}
+                    aria-describedby={
+                      errors[name] ? `contact-${name}-error` : undefined
+                    }
+                    onChange={(event) => {
+                      setFormData((current) => ({
+                        ...current,
+                        [name]: event.target.value,
+                      }));
+                      setErrors((current) => ({
+                        ...current,
+                        [name]: undefined,
+                      }));
+                    }}
+                    className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition focus:border-white"
+                  />
+                  {errors[name] && (
+                    <p
+                      id={`contact-${name}-error`}
+                      className="text-sm text-white"
+                    >
+                      {errors[name]}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
-
-          <div className="space-y-2">
-            <label
-              htmlFor="contact-subject"
-              className="block text-sm text-white"
-            >
-              Subject
-            </label>
-            <input
-              id="contact-subject"
-              type="text"
-              name="subject"
-              value={formData.subject}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition outline-none focus:border-white"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label
-              htmlFor="contact-message"
-              className="block text-sm text-white"
-            >
-              Message
-            </label>
-            <textarea
-              id="contact-message"
-              name="message"
-              value={formData.message}
-              rows="6"
-              onChange={handleChange}
-              className="w-full rounded-lg border border-gray-600 bg-gray-800 p-4 text-white transition outline-none focus:border-white"
-              required
-            />
-          </div>
-
           {recaptchaSiteKey && (
             <ReCAPTCHA
               ref={recaptchaRef}
@@ -205,8 +169,9 @@ export default function Contact() {
               onExpired={() => setCaptchaToken("")}
             />
           )}
-
           <p
+            ref={statusRef}
+            tabIndex={-1}
             aria-live="polite"
             aria-atomic="true"
             className={
@@ -217,7 +182,6 @@ export default function Contact() {
           >
             {status}
           </p>
-
           <button
             type="submit"
             disabled={isSending}
@@ -225,7 +189,6 @@ export default function Contact() {
           >
             {isSending ? "Sending..." : "Send Message"}
           </button>
-
           <a
             href={`mailto:${contactEmail}?subject=Portfolio%20inquiry`}
             className="ml-4 inline-block rounded px-2 py-4 font-bold text-gray-200 underline decoration-gray-500 underline-offset-4 hover:text-white hover:decoration-white"

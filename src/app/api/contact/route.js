@@ -1,59 +1,35 @@
 import { NextResponse } from "next/server";
 import { createRateLimiter, getClientKey } from "@/lib/rateLimit";
-
-const LIMITS = {
-  name: 100,
-  email: 200,
-  subject: 150,
-  message: 5000,
-};
+import { readJsonObject } from "@/lib/requestJson";
+import { validateContact } from "@/lib/contactValidation";
 
 const isRateLimited = createRateLimiter({
   name: "contact",
   windowMs: 10 * 60 * 1000,
   max: 5,
 });
+const TIMEOUT_MS = 8000;
+const reply = (error, status, extra = {}) =>
+  NextResponse.json({ error, ...extra }, { status });
 
-function readField(value, maxLength) {
-  if (typeof value !== "string") return "";
-  return value.trim().slice(0, maxLength);
-}
-
-async function verifyCaptcha(token, remoteIp) {
+async function verifyCaptcha(token) {
   const params = new URLSearchParams({
     secret: process.env.RECAPTCHA_SECRET_KEY,
     response: token,
   });
-
-  if (remoteIp && remoteIp !== "unknown") {
-    params.set("remoteip", remoteIp);
-  }
-
   const response = await fetch(
     "https://www.google.com/recaptcha/api/siteverify",
     {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     }
   );
-
-  if (!response.ok) return false;
-
+  if (!response.ok) throw new Error("captcha unavailable");
   const result = await response.json();
-
-  if (result.success !== true) {
-    // Google's codes are the only way to tell a bad visitor token
-    // ("invalid-input-response", "timeout-or-duplicate") from a misconfigured
-    // server key ("invalid-input-secret"). Worth logging verbatim.
-    console.error(
-      JSON.stringify({
-        event: "captcha_rejected",
-        codes: result["error-codes"] || [],
-      })
-    );
-  }
-
+  if (result.success !== true)
+    console.error(JSON.stringify({ event: "captcha_rejected" }));
   return result.success === true;
 }
 
@@ -68,12 +44,9 @@ async function sendEmail(fields) {
       accessToken: process.env.EMAILJS_PRIVATE_KEY,
       template_params: fields,
     }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-
-  if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    throw new Error(`EmailJS responded ${response.status}: ${detail}`);
-  }
+  if (!response.ok) throw new Error("email provider unavailable");
 }
 
 export async function POST(request) {
@@ -84,114 +57,36 @@ export async function POST(request) {
     "EMAILJS_PUBLIC_KEY",
     "EMAILJS_PRIVATE_KEY",
   ].filter((key) => !process.env[key]);
-
-  if (requiredEnv.length > 0) {
+  if (requiredEnv.length) {
     console.error(
-      JSON.stringify({
-        event: "contact_misconfigured",
-        missing: requiredEnv,
-      })
+      JSON.stringify({ event: "contact_misconfigured", missing: requiredEnv })
     );
-
-    return NextResponse.json(
-      { error: "The contact form is not available right now." },
-      { status: 503 }
-    );
+    return reply("The contact form is not available right now.", 503);
   }
-
-  let body;
-
+  const parsed = await readJsonObject(request, 32 * 1024);
+  if (parsed.error) return reply(parsed.error, parsed.status);
+  const { fields, errors } = validateContact(parsed.value);
+  if (Object.keys(errors).length)
+    return reply("Please check the fields below.", 400, { fields: errors });
+  const token = parsed.value.captchaToken;
+  if (typeof token !== "string" || !token.trim() || token.length > 4000)
+    return reply("Please complete the CAPTCHA.", 400);
+  if (isRateLimited(getClientKey(request)))
+    return reply("Too many messages. Please try again later.", 429);
+  let passed;
   try {
-    body = await request.json();
+    passed = await verifyCaptcha(token);
   } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    console.error(JSON.stringify({ event: "captcha_verify_failed" }));
+    return reply("Could not verify the CAPTCHA. Please try again.", 502);
   }
-
-  const fields = {
-    name: readField(body.name, LIMITS.name),
-    email: readField(body.email, LIMITS.email),
-    subject: readField(body.subject, LIMITS.subject),
-    message: readField(body.message, LIMITS.message),
-  };
-
-  if (!fields.name || !fields.email || !fields.subject || !fields.message) {
-    return NextResponse.json(
-      { error: "Please fill out all fields." },
-      { status: 400 }
-    );
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
-    return NextResponse.json(
-      { error: "Please enter a valid email address." },
-      { status: 400 }
-    );
-  }
-
-  const captchaToken = readField(body.captchaToken, 4000);
-
-  if (!captchaToken) {
-    return NextResponse.json(
-      { error: "Please complete the CAPTCHA." },
-      { status: 400 }
-    );
-  }
-
-  // Throttle only once the submission is well-formed. Checking earlier would
-  // let a visitor who mistypes their email a few times burn the whole budget
-  // and then see "too many messages", which is both wrong and confusing.
-  // Everything above this line is cheap local validation; everything below
-  // makes outbound calls, which is what actually needs protecting.
-  const clientKey = getClientKey(request);
-
-  if (isRateLimited(clientKey, Date.now())) {
-    return NextResponse.json(
-      { error: "Too many messages. Please try again later." },
-      { status: 429 }
-    );
-  }
-
-  let captchaPassed = false;
-
-  try {
-    captchaPassed = await verifyCaptcha(captchaToken, clientKey);
-  } catch (error) {
-    console.error(
-      JSON.stringify({
-        event: "captcha_verify_failed",
-        message: error instanceof Error ? error.message : "unknown",
-      })
-    );
-
-    return NextResponse.json(
-      { error: "Could not verify the CAPTCHA. Please try again." },
-      { status: 502 }
-    );
-  }
-
-  if (!captchaPassed) {
-    return NextResponse.json(
-      { error: "CAPTCHA verification failed. Please try again." },
-      { status: 400 }
-    );
-  }
-
+  if (!passed)
+    return reply("CAPTCHA verification failed. Please try again.", 400);
   try {
     await sendEmail(fields);
-  } catch (error) {
-    // Provider details stay in the server log; the visitor sees a generic message.
-    console.error(
-      JSON.stringify({
-        event: "contact_send_failed",
-        message: error instanceof Error ? error.message : "unknown",
-      })
-    );
-
-    return NextResponse.json(
-      { error: "Something went wrong. Please try again." },
-      { status: 502 }
-    );
+  } catch {
+    console.error(JSON.stringify({ event: "contact_send_failed" }));
+    return reply("Something went wrong. Please try again.", 502);
   }
-
-  return NextResponse.json({ sent: true }, { status: 200 });
+  return NextResponse.json({ sent: true });
 }
