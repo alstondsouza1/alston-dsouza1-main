@@ -15,12 +15,8 @@ export function useInView({ amount = 0.2 } = {}) {
     const element = ref.current;
     if (!element) return;
 
-    // No IntersectionObserver (very old browser): show the content rather than
-    // leaving it stuck at opacity 0.
-    if (typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
-    }
+    // Content is visible by default when IntersectionObserver is unavailable.
+    if (typeof IntersectionObserver === "undefined") return;
 
     const observer = new IntersectionObserver(
       (entries) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Menu, X } from "react-feather";
 
 const navigation = [
@@ -56,9 +57,9 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-gray-700 bg-gray-950/95 text-white backdrop-blur">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex min-h-16 items-center justify-between gap-4">
-          <a href="/" className="font-bold tracking-tight">
+          <Link href="/" className="font-bold tracking-tight">
             Alston Dsouza
-          </a>
+          </Link>
 
           <button
             type="button"
