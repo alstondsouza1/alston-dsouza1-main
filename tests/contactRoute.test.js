@@ -28,7 +28,8 @@ function request(body, { ip } = {}) {
   const clientIp = ip ?? `10.0.0.${++ipCounter}`;
   return {
     headers: {
-      get: (key) => (key.toLowerCase() === "x-forwarded-for" ? clientIp : null),
+      get: (key) =>
+        key.toLowerCase() === "x-vercel-forwarded-for" ? clientIp : null,
     },
     json: async () => {
       if (typeof body === "string") throw new Error("invalid json");
@@ -65,11 +66,13 @@ function stubFetch({ captchaOk = true, codes = [], emailStatus = 200 } = {}) {
 beforeEach(() => {
   resetRateLimiters();
   Object.assign(process.env, ENV);
+  vi.stubEnv("VERCEL", "1");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("configuration guard", () => {

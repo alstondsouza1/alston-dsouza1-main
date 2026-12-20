@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   createRateLimiter,
   getClientKey,
@@ -10,18 +10,24 @@ const req = (headers = {}) => ({
 });
 
 describe("getClientKey", () => {
-  it("prefers the first x-forwarded-for entry", () => {
-    expect(getClientKey(req({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" }))).toBe(
+  afterEach(() => {
+    delete process.env.VERCEL;
+  });
+  it("trusts only Vercel's single validated IP on Vercel", () => {
+    process.env.VERCEL = "1";
+    expect(getClientKey(req({ "x-vercel-forwarded-for": "1.1.1.1" }))).toBe(
       "1.1.1.1"
     );
+    expect(
+      getClientKey(req({ "x-vercel-forwarded-for": "1.1.1.1, 2.2.2.2" }))
+    ).toBe("unknown");
+    expect(getClientKey(req({ "x-forwarded-for": "1.1.1.1" }))).toBe("unknown");
   });
-
-  it("falls back to x-real-ip", () => {
-    expect(getClientKey(req({ "x-real-ip": "3.3.3.3" }))).toBe("3.3.3.3");
-  });
-
-  it("returns 'unknown' when no client headers are present", () => {
-    expect(getClientKey(req())).toBe("unknown");
+  it("does not trust proxy headers on other deployments", () => {
+    delete process.env.VERCEL;
+    expect(getClientKey(req({ "x-vercel-forwarded-for": "1.1.1.1" }))).toBe(
+      "unknown"
+    );
   });
 });
 
@@ -71,5 +77,17 @@ describe("createRateLimiter", () => {
     expect(limited("ip")).toBe(true);
     resetRateLimiters();
     expect(limited("ip")).toBe(false);
+  });
+  it("fails closed at capacity and reclaims expired entries", () => {
+    const limited = createRateLimiter({
+      name: "capacity",
+      windowMs: 1000,
+      max: 1,
+      capacity: 2,
+    });
+    expect(limited("a", 0)).toBe(false);
+    expect(limited("b", 0)).toBe(false);
+    expect(limited("c", 1)).toBe(true);
+    expect(limited("c", 1000)).toBe(false);
   });
 });
