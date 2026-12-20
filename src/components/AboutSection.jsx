@@ -1,6 +1,9 @@
 "use client";
 
 import { Linkedin, GitHub } from "react-feather";
+import { profile } from "@/data/profile";
+import { resumes } from "@/data/resumes";
+import { Button } from "@/components/ui/Foundations";
 import { useInView } from "@/lib/useInView";
 
 export default function AboutSection() {
@@ -11,18 +14,18 @@ export default function AboutSection() {
       ref={ref}
       data-visible={inView}
       id="about"
-      className="reveal bg-white px-6 py-16"
+      className="reveal ds-page px-6 py-16"
     >
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-10 md:flex-row">
         <div className="w-full flex-1 space-y-4">
-          <InfoRow label="Name" value="Alston Dsouza" />
-          <InfoRow label="Role" value="Recent Software Development Graduate" />
-          <InfoRow label="Location" value="Seattle, Washington" />
+          <InfoRow label="Name" value={profile.name} />
+          <InfoRow label="Focus" value="Engineering & Operations" />
+          <InfoRow label="Location" value={profile.location} />
           <InfoRow label="School" value="Green River College" />
 
-          <div className="flex gap-6 pt-4 text-gray-700">
+          <div className="ds-secondary flex gap-6 pt-4">
             <a
-              href="https://www.linkedin.com/in/alstondsouza02"
+              href={profile.links.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
@@ -31,7 +34,7 @@ export default function AboutSection() {
             </a>
 
             <a
-              href="https://github.com/alstondsouza1"
+              href={profile.links.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="GitHub"
@@ -41,40 +44,31 @@ export default function AboutSection() {
           </div>
         </div>
 
-        <div className="w-full flex-1 space-y-6 text-gray-600">
+        <div className="ds-secondary w-full flex-1 space-y-6">
           <div>
-            <h2 className="section-title mb-4 text-3xl font-bold text-gray-800">
+            <h2 className="section-title ds-primary mb-4 text-3xl font-bold">
               A little bit about me...
             </h2>
 
-            <p className="mb-4 leading-relaxed">
-              I am a recent software development graduate from Green River
-              College with a passion for building clean, user-friendly web
-              applications. I enjoy solving real-world problems through code and
-              have hands-on experience with React, Next.js, Java, Node.js,
-              Express, MySQL, Docker, and AI-powered tools.
-            </p>
-
-            <p className="mb-4 leading-relaxed">
-              I have worked on full-stack applications, admin dashboards, AI
-              chatbots, RAG tools, and video-processing projects. My experience
-              includes backend development, REST APIs, authentication, database
-              design, testing, and Agile/Scrum collaboration.
-            </p>
-
+            <p className="mb-4 leading-relaxed">{profile.positioning}</p>
+            <p className="mb-4 leading-relaxed">{profile.background}</p>
             <p className="leading-relaxed">
-              Outside of tech, I enjoy coffee, event planning, outdoor sports,
-              and working with diverse teams to create meaningful experiences.
+              My interests include {profile.interests.join(", ").toLowerCase()}.
             </p>
           </div>
 
-          <a
-            href="/AlstonDsouza_Resume.pdf"
-            download
-            className="inline-block rounded-lg border border-gray-700 px-6 py-3 font-bold text-gray-800 transition hover:-translate-y-0.5 hover:bg-gray-800 hover:text-white"
-          >
-            Download Resume
-          </a>
+          <div className="flex flex-wrap gap-3">
+            {resumes.map((resume) => (
+              <Button
+                key={resume.id}
+                href={resume.url}
+                download
+                variant="secondary"
+              >
+                {resume.title}
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -83,9 +77,9 @@ export default function AboutSection() {
 
 function InfoRow({ label, value }) {
   return (
-    <div className="flex justify-between gap-6 border-b border-gray-300 pb-3">
-      <span className="font-bold text-black">{label}:</span>
-      <span className="text-right text-gray-500">{value}</span>
+    <div className="ds-border flex justify-between gap-6 border-b pb-3">
+      <span className="ds-primary font-bold">{label}:</span>
+      <span className="ds-muted text-right">{value}</span>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 export const education = [
   {
+    id: "grc-bas-software-development",
     school: "Green River College",
+    location: "Auburn, Washington",
     degree: "Bachelor of Applied Science in Software Development",
     date: "Graduated June 2026",
     bullets: [
@@ -10,9 +12,11 @@ export const education = [
     ],
   },
   {
-    school: "Middlesex University Dubai & MODUL University Dubai",
-    degree: "Digital Media & Communication",
-    date: "Sep 2018 – Jul 2020",
+    id: "modul-mass-communication-journalism",
+    school: "MODUL University Dubai",
+    location: "Dubai, United Arab Emirates",
+    degree: "Bachelor of Mass Communication and Journalism",
+    date: "Sep 2018 – Jul 2020 | Graduated",
     bullets: [
       "Studied mass communication, journalism, media ethics, and digital strategy.",
       "Developed creative campaigns, video content, and digital storytelling skills.",

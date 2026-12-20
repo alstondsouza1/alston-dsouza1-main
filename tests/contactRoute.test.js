@@ -63,14 +63,12 @@ function stubFetch({ captchaOk = true, codes = [], emailStatus = 200 } = {}) {
 
 beforeEach(() => {
   resetRateLimiters();
-  Object.assign(process.env, ENV);
-  vi.stubEnv("VERCEL", "1");
+  Object.assign(process.env, ENV, { VERCEL: "1" });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  vi.unstubAllEnvs();
 });
 
 describe("configuration guard", () => {

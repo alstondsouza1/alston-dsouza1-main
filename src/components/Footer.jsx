@@ -1,61 +1,38 @@
-import { GitHub, Linkedin, Mail, FileText } from "react-feather";
-
-const links = [
-  {
-    label: "Email",
-    href: "mailto:alstondsouza35@gmail.com",
-    icon: Mail,
-  },
-  {
-    label: "GitHub",
-    href: "https://github.com/alstondsouza1",
-    icon: GitHub,
-  },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/alstondsouza02",
-    icon: Linkedin,
-  },
-  {
-    label: "Resume",
-    href: "/AlstonDsouza_Resume.pdf",
-    icon: FileText,
-    download: true,
-  },
-];
+import { profile } from "@/data/profile";
+import Link from "next/link";
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-gray-700 bg-gray-950 px-4 py-8 text-white sm:px-10">
-      <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="portfolio-footer">
+      <div className="ds-container footer-inner">
         <div>
-          <p className="font-bold">Alston Dsouza</p>
-          <p className="mt-1 text-sm text-gray-400">
-            Full-stack software developer building web apps and AI tools.
+          <p className="footer-name">
+            Alston Dsouza<span>.</span>
           </p>
+          <p className="ds-secondary">Software engineering · Operations</p>
         </div>
-
-        <div className="flex flex-wrap gap-3">
-          {links.map(({ label, href, icon: Icon, download }) => (
-            <a
-              key={label}
-              href={href}
-              target={href.startsWith("http") ? "_blank" : undefined}
-              rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-              download={download}
-              className="inline-flex items-center gap-2 rounded border border-gray-700 px-3 py-2 text-sm text-gray-200 transition hover:border-white hover:text-white"
-            >
-              <Icon aria-hidden="true" size={16} />
-              {label}
-            </a>
-          ))}
-        </div>
+        <nav aria-label="Footer navigation">
+          <a
+            href={profile.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            LinkedIn ↗
+          </a>
+          <a
+            href={profile.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub ↗
+          </a>
+          <a href="mailto:alstondsouza35@gmail.com">Email ↗</a>
+          <Link href="/resumes">Resumes</Link>
+        </nav>
       </div>
-
-      <div className="mx-auto mt-6 max-w-6xl text-sm text-gray-500">
-        © {currentYear} Alston Dsouza. All rights reserved.
+      <div className="ds-container footer-bottom">
+        <span>© {new Date().getFullYear()} Alston Dsouza</span>
+        <Link href="/">Home ↑</Link>
       </div>
     </footer>
   );

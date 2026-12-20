@@ -13,8 +13,8 @@ export default function NotFound() {
         <h1 className="mt-3 text-3xl font-bold">This page does not exist</h1>
 
         <p className="mt-4 leading-relaxed text-gray-300">
-          The link may be out of date. Everything on this site lives on the home
-          page.
+          The link may be out of date. Visit the home page or explore the
+          project case studies.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-4">

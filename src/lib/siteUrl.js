@@ -1,7 +1,5 @@
-// Single source of truth for the canonical origin, shared by metadata,
-// the sitemap, robots, and the JSON-LD block.
-export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
+// Shared by metadata, sitemap, robots, and structured data.
+// Production should explicitly set this to the approved canonical origin.
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://alstondsouza.vercel.app"
+).replace(/\/+$/, "");

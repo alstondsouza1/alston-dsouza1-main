@@ -1,17 +1,35 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import ReCAPTCHA from "react-google-recaptcha";
 import { CONTACT_LIMITS, validateContact } from "@/lib/contactValidation";
 import { reportClientError } from "@/lib/reportClientError";
+import { isRecaptchaHostAllowed } from "@/lib/recaptchaHosts";
+import { isContactVerificationAvailable } from "@/lib/contactAvailability";
 
 const emptyForm = { name: "", email: "", subject: "", message: "" };
 const inputs = [
   { name: "name", label: "Name", autoComplete: "name" },
-  { name: "email", label: "Email", autoComplete: "email", inputMode: "email" },
+  { name: "email", label: "Email", type: "email", autoComplete: "email" },
   { name: "subject", label: "Subject" },
   { name: "message", label: "Message", multiline: true },
 ];
+
+function subscribeToHostname() {
+  return () => {};
+}
+
+function isCurrentHostnameAllowed() {
+  return (
+    typeof window !== "undefined" &&
+    isRecaptchaHostAllowed({
+      hostname: window.location.hostname,
+      productionUrl:
+        process.env.NEXT_PUBLIC_SITE_URL || "https://alstondsouza.vercel.app",
+      additionalHosts: process.env.NEXT_PUBLIC_RECAPTCHA_ALLOWED_HOSTS || "",
+    })
+  );
+}
 
 export default function Contact() {
   const contactEmail = "alstondsouza35@gmail.com";
@@ -19,11 +37,23 @@ export default function Contact() {
   const sendingRef = useRef(false);
   const statusRef = useRef(null);
   const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+  const captchaHostAllowed = useSyncExternalStore(
+    subscribeToHostname,
+    isCurrentHostnameAllowed,
+    () => null
+  );
+  const captchaHostChecked = captchaHostAllowed !== null;
+  const [captchaUnavailable, setCaptchaUnavailable] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [captchaToken, setCaptchaToken] = useState("");
   const [status, setStatus] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const captchaReady = isContactVerificationAvailable({
+    siteKey: recaptchaSiteKey,
+    hostnameAllowed: captchaHostAllowed,
+    unavailable: captchaUnavailable,
+  });
 
   function showErrors(nextErrors) {
     setErrors(nextErrors);
@@ -41,11 +71,16 @@ export default function Contact() {
       return;
     }
     setErrors({});
-    if (!recaptchaSiteKey || !captchaToken) {
+    if (
+      !recaptchaSiteKey ||
+      !captchaHostAllowed ||
+      captchaUnavailable ||
+      !captchaToken
+    ) {
       setStatus(
-        recaptchaSiteKey
+        recaptchaSiteKey && captchaHostAllowed && !captchaUnavailable
           ? "Please complete the CAPTCHA."
-          : "The contact form is not available right now."
+          : "Secure verification is unavailable right now. Please email me directly instead."
       );
       statusRef.current?.focus();
       return;
@@ -82,92 +117,96 @@ export default function Contact() {
   }
 
   return (
-    <section
-      id="contact"
-      className="bg-gray-900 px-4 py-12 sm:px-10 sm:py-16 md:px-20 md:py-20"
-    >
-      <div className="mx-auto max-w-6xl">
-        <h2 className="section-title mb-4 text-3xl font-bold text-white">
-          Get in touch
-        </h2>
-        <p className="mb-10 max-w-2xl text-sm leading-relaxed text-gray-300">
-          Want to connect, collaborate, or ask about my work? Fill out the form
-          below and I will get back to you. If the form is unavailable, email me
-          directly at{" "}
-          <a
-            href={`mailto:${contactEmail}`}
-            className="font-bold text-white underline decoration-gray-500 underline-offset-4 hover:decoration-white"
-          >
-            {contactEmail}
-          </a>
-          .
-        </p>
+    <section id="contact" className="contact-section">
+      <div className="ds-container editorial-section contact-layout">
+        <div>
+          <p className="ds-secondary mt-2 max-w-2xl leading-relaxed">
+            For work, collaboration, or a conversation, use the form below or
+            email me directly.
+          </p>
+        </div>
         <form
           onSubmit={handleSubmit}
           noValidate
           className="max-w-3xl space-y-6"
         >
-          <div className="grid gap-6 sm:grid-cols-2">
-            {inputs.map(({ name, label, multiline, ...attributes }) => {
-              const Component = multiline ? "textarea" : "input";
-              return (
-                <div
-                  key={name}
-                  className={
-                    name === "name" || name === "email"
-                      ? "space-y-2"
-                      : "space-y-2 sm:col-span-2"
-                  }
+          {inputs.map(({ name, label, multiline, ...attributes }) => {
+            const Component = multiline ? "textarea" : "input";
+            return (
+              <div key={name} className="space-y-2">
+                <label
+                  htmlFor={`contact-${name}`}
+                  className="ds-primary block text-sm"
                 >
-                  <label
-                    htmlFor={`contact-${name}`}
-                    className="block text-sm text-white"
+                  {label} (required)
+                </label>
+                <Component
+                  id={`contact-${name}`}
+                  name={name}
+                  {...attributes}
+                  rows={multiline ? 6 : undefined}
+                  value={formData[name]}
+                  maxLength={CONTACT_LIMITS[name]}
+                  required
+                  aria-invalid={errors[name] ? "true" : undefined}
+                  aria-describedby={
+                    errors[name] ? `contact-${name}-error` : undefined
+                  }
+                  onChange={(event) => {
+                    setFormData((current) => ({
+                      ...current,
+                      [name]: event.target.value,
+                    }));
+                    setErrors((current) => ({ ...current, [name]: undefined }));
+                  }}
+                  className="ds-border ds-card ds-primary w-full rounded-lg border p-3 transition focus:border-[var(--accent)]"
+                />
+                {errors[name] && (
+                  <p
+                    id={`contact-${name}-error`}
+                    className="ds-primary text-sm"
                   >
-                    {label} (required)
-                  </label>
-                  <Component
-                    id={`contact-${name}`}
-                    name={name}
-                    {...attributes}
-                    rows={multiline ? 6 : undefined}
-                    value={formData[name]}
-                    maxLength={CONTACT_LIMITS[name]}
-                    required
-                    aria-invalid={errors[name] ? "true" : undefined}
-                    aria-describedby={
-                      errors[name] ? `contact-${name}-error` : undefined
-                    }
-                    onChange={(event) => {
-                      setFormData((current) => ({
-                        ...current,
-                        [name]: event.target.value,
-                      }));
-                      setErrors((current) => ({
-                        ...current,
-                        [name]: undefined,
-                      }));
-                    }}
-                    className="w-full rounded-lg border border-gray-600 bg-gray-800 p-3 text-white transition focus:border-white"
-                  />
-                  {errors[name] && (
-                    <p
-                      id={`contact-${name}-error`}
-                      className="text-sm text-white"
-                    >
-                      {errors[name]}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          {recaptchaSiteKey && (
-            <ReCAPTCHA
-              ref={recaptchaRef}
-              sitekey={recaptchaSiteKey}
-              onChange={(token) => setCaptchaToken(token || "")}
-              onExpired={() => setCaptchaToken("")}
-            />
+                    {errors[name]}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          {!captchaHostChecked ? (
+            <p
+              id="contact-captcha-status"
+              className="ds-secondary text-sm"
+              role="status"
+            >
+              Preparing secure verification…
+            </p>
+          ) : recaptchaSiteKey && captchaHostAllowed && !captchaUnavailable ? (
+            <div className="captcha-wrap">
+              <ReCAPTCHA
+                ref={recaptchaRef}
+                sitekey={recaptchaSiteKey}
+                onChange={(token) => setCaptchaToken(token || "")}
+                onExpired={() => setCaptchaToken("")}
+                onErrored={() => {
+                  setCaptchaUnavailable(true);
+                  setCaptchaToken("");
+                }}
+              />
+            </div>
+          ) : (
+            <div
+              id="contact-captcha-status"
+              className="captcha-unavailable"
+              role="status"
+            >
+              <p>
+                Secure verification is unavailable right now. Please email me
+                directly instead.
+              </p>
+              <a href={`mailto:${contactEmail}?subject=Portfolio%20inquiry`}>
+                Email Alston directly
+              </a>
+            </div>
           )}
           <p
             ref={statusRef}
@@ -176,7 +215,7 @@ export default function Contact() {
             aria-atomic="true"
             className={
               status
-                ? "rounded border border-gray-700 bg-gray-800 p-3 text-sm text-gray-100"
+                ? "ds-border ds-card ds-primary rounded border p-3 text-sm"
                 : "sr-only"
             }
           >
@@ -184,17 +223,25 @@ export default function Contact() {
           </p>
           <button
             type="submit"
-            disabled={isSending}
-            className="rounded-lg border border-gray-300 px-8 py-4 font-bold text-white transition hover:-translate-y-0.5 hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isSending || !captchaReady}
+            aria-describedby={
+              !captchaReady ? "contact-captcha-status" : undefined
+            }
+            className="ds-button disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSending ? "Sending..." : "Send Message"}
           </button>
-          <a
-            href={`mailto:${contactEmail}?subject=Portfolio%20inquiry`}
-            className="ml-4 inline-block rounded px-2 py-4 font-bold text-gray-200 underline decoration-gray-500 underline-offset-4 hover:text-white hover:decoration-white"
-          >
-            Email me directly
-          </a>
+          {(!captchaHostChecked ||
+            (recaptchaSiteKey &&
+              captchaHostAllowed &&
+              !captchaUnavailable)) && (
+            <a
+              href={`mailto:${contactEmail}?subject=Portfolio%20inquiry`}
+              className="ds-primary ml-4 inline-block rounded px-2 py-4 font-bold underline decoration-[var(--accent)] underline-offset-4 hover:text-[var(--accent)] hover:decoration-[var(--text-primary)]"
+            >
+              Email me directly
+            </a>
+          )}
         </form>
       </div>
     </section>
