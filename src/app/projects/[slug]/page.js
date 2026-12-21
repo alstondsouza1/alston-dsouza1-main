@@ -62,7 +62,7 @@ export default async function ProjectCaseStudy({ params }) {
       />
       <Header />
       <main id="main-content" className="ds-container case-study" tabIndex="-1">
-        <Link href="/#projects" className="case-back">
+        <Link href="/projects" className="case-back">
           ← All projects
         </Link>
         <div className="case-hero">
@@ -171,8 +171,8 @@ export default async function ProjectCaseStudy({ params }) {
           </div>
         </div>
         <div className="case-end">
-          <Link href="/#projects">← Back to all projects</Link>
-          <Link href="/#contact">Start a conversation ↗</Link>
+          <Link href="/projects">← Back to all projects</Link>
+          <Link href="/contact">Start a conversation ↗</Link>
         </div>
       </main>
       <Footer />

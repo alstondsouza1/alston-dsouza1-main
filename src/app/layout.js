@@ -1,5 +1,7 @@
 import localFont from "next/font/local";
 import "../styles/globals.css";
+import "../styles/studio.css";
+import Interactive from "@/components/studio/Interactive";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
 import { homeTitle, homeDescription, socialImage } from "@/lib/seo";
@@ -57,7 +59,7 @@ export default function RootLayout({ children }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("portfolio-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("portfolio-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.motion=localStorage.getItem("alston-v3-motion")||"system"}catch(e){}})();`,
           }}
         />
       </head>
@@ -65,6 +67,7 @@ export default function RootLayout({ children }) {
         className={`${geistSans.className} ${geistSans.variable} ${geistMono.variable}`}
       >
         {children}
+        <Interactive />
         <SpeedInsights />
         <Analytics />
       </body>

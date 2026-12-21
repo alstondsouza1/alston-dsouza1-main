@@ -1,315 +1,236 @@
 import Link from "next/link";
+import { Masthead, End } from "@/components/studio/Frame";
+import Illustration from "@/components/studio/Illustration";
+import {
+  svg,
+  plane,
+  icon,
+  plate,
+  noise,
+  vista,
+  scenes,
+} from "@/components/studio/art";
 import Image from "next/image";
-import { GitHub, Linkedin, Mail } from "react-feather";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import { featuredProjects, caseStudyDetails } from "@/data/projects";
-import { experiences } from "@/data/experience";
-import { resumes } from "@/data/resumes";
-import { profile } from "@/data/profile";
 import { homeStructuredData, jsonLd } from "@/lib/seo";
-
-const featuredIds = [
-  "spotify-backend-intern",
-  "paccar-it-operations-intern",
-  "grc-event-program-coordinator",
-  "expo-protocol-guest-service",
+import Journey from "@/components/studio/Journey";
+const roles = [
+  ["2021–22", "Expo 2020 Dubai", "Protocol & guest services"],
+  ["2023–26", "Green River College", "Event & program coordinator"],
+  ["2024", "PACCAR Parts", "IT operations intern"],
+  ["2025", "Spotify", "Backend engineer intern"],
 ];
-const featuredExperience = experiences.filter((item) =>
-  featuredIds.includes(item.id)
-);
-
+const path =
+  "M0 92 C220 120 360 28 516 70 S770 154 898 88 C991 38 914 7 896 50 C850 174 1204 44 1440 46";
+const line = svg(
+  "0 0 1440 174",
+  `<path class="route-line" d="${path}" stroke="currentColor" stroke-width="2"/><circle cx="184" cy="78" r="7" fill="currentColor"/><circle cx="1250" cy="54" r="7" fill="currentColor"/><g class="aircraft">${plane}</g>`,
+  "flight"
+).replace("<svg ", '<svg preserveAspectRatio="none" ');
 export default function Home() {
   return (
-    <>
-      <a href="#main-content" className="skip-link">
-        Skip to main content
-      </a>
+    <div className="studio">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(homeStructuredData()) }}
       />
-      <Header />
-      <main id="main-content" className="site-main" tabIndex="-1">
-        <section id="home" className="home-hero page-container">
-          <div className="home-hero-copy">
-            <p className="eyebrow">Seattle, Washington</p>
-            <h1>Hi, I&apos;m Alston Dsouza.</h1>
-            <p className="hero-role">
-              Software Engineer &amp; Operations Professional
-            </p>
-            <p className="hero-summary">
-              I&apos;ve built backend services, developed enterprise AI
-              solutions, and coordinated campus programs and international
-              events across Washington and Dubai. My experience brings together
-              software engineering, operational planning, communication, and
-              process improvement to solve problems involving both technology
-              and people.
-            </p>
-            <p className="hero-credential">
-              BAS in Software Development · Class of 2026
-            </p>
-            <div className="hero-actions">
-              <Link className="button-primary" href="/projects">
-                Engineering &amp; AI
-              </Link>
-              <Link className="button-primary" href="/operations">
-                Operations &amp; Leadership
-              </Link>
-              <Link className="button-secondary" href="/resumes">
-                View resumes
-              </Link>
-            </div>
-            <nav
-              className="inline-links hero-social"
-              aria-label="Professional profiles"
-            >
-              <a
-                href={profile.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <GitHub aria-hidden="true" size={17} />
-                <span>GitHub</span>
-              </a>
-              <a
-                href={profile.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Linkedin aria-hidden="true" size={17} />
-                <span>LinkedIn</span>
-              </a>
-              <a href="mailto:alstondsouza35@gmail.com">
-                <Mail aria-hidden="true" size={17} />
-                <span>Email</span>
-              </a>
-            </nav>
-          </div>
-          <figure className="home-portrait">
+      <main>
+        <div id="home" className="cinematic">
+          <Masthead />
+          <div id="main-content" tabIndex={-1}>
             <Image
+              unoptimized
+              width={1600}
+              height={1068}
+              className="portrait"
               src="/images/professional-portrait-optimized.webp"
-              alt="Studio portrait of Alston Dsouza"
-              fill
-              priority
-              sizes="(max-width: 700px) 72vw, 288px"
-              quality={75}
+              alt="Portrait of Alston Dsouza"
+              fetchPriority="high"
+              loading="eager"
             />
-          </figure>
-        </section>
-
-        <section className="company-strip" aria-label="Selected experience">
-          <div className="page-container company-strip-inner">
-            <span className="eyebrow">Previously</span>
-            <ul>
-              <li>Spotify</li>
-              <li>PACCAR Parts</li>
-              <li>Expo 2020 Dubai</li>
-              <li>Green River College</li>
-            </ul>
-          </div>
-        </section>
-
-        <section id="projects" className="page-container content-section">
-          <div className="section-heading">
-            <div>
-              <h2>Selected Projects</h2>
+            <div className="intro">
+              <div className="eyebrow">
+                <i></i> Between two worlds &nbsp; / &nbsp; A life in motion
+              </div>
+              <h1>
+                ALSTON <br />
+                DSOUZA<span>.</span>
+              </h1>
+              <p>
+                Software engineer &amp; operations professional.
+                <br />
+                Raised in Dubai. Based in Washington.
+              </p>
+              <div className="paths">
+                <Link prefetch={false} href="/projects">
+                  Engineering ↗
+                </Link>
+                <Link prefetch={false} href="/operations">
+                  Operations ↗
+                </Link>
+              </div>
+              <div className="direct">
+                <Link prefetch={false} href="/experience">
+                  Experience
+                </Link>
+                <Link prefetch={false} href="/resumes">
+                  Résumés
+                </Link>
+                <Link prefetch={false} href="/contact">
+                  Contact
+                </Link>
+              </div>
             </div>
-            <Link href="/projects" className="section-link">
-              All projects <span aria-hidden="true">↗</span>
-            </Link>
+            <button
+              className="flightbox"
+              data-follow
+              aria-label="Follow the journey from Dubai to Washington"
+            >
+              <Illustration art={line} />
+            </button>
+            <button
+              className="cities"
+              data-open="Clock"
+              aria-label="Two Cities, One Clock. Compare times"
+            >
+              <span>
+                Dubai <time data-city="Dubai"></time>
+              </span>
+              <b>Two Cities, One Clock ↗</b>
+              <span>
+                Seattle <time data-city="Seattle"></time>
+              </span>
+            </button>
           </div>
-          <div className="simple-project-grid">
-            {featuredProjects.map((project) => (
-              <article className="simple-project" key={project.id}>
-                {project.image && (
-                  <div className="project-image">
-                    <Image
-                      src={project.image.src}
-                      alt={project.image.alt}
-                      fill
-                      sizes="(max-width: 700px) 92vw, 30vw"
-                      quality={75}
-                    />
-                  </div>
-                )}
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <ul className="tag-list" aria-label="Technologies">
-                  {project.tags.slice(0, 5).map((tag) => (
-                    <li key={tag}>{tag}</li>
-                  ))}
-                </ul>
-                <div className="card-links">
-                  {caseStudyDetails[project.id] && (
-                    <Link
-                      href={`/projects/${project.id}`}
-                      aria-label={`View ${project.title} case study`}
-                    >
-                      Case study
-                    </Link>
-                  )}
-                  {project.project_site && (
-                    <a
-                      href={project.project_site}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`View ${project.title} live demo`}
-                    >
-                      Live demo
-                    </a>
-                  )}
-                  {project.github && (
-                    <a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`View ${project.title} source code on GitHub`}
-                    >
-                      GitHub
-                    </a>
-                  )}
-                </div>
-              </article>
+        </div>
+        <section id="crossing" tabIndex={-1} aria-label="Journey">
+          <div className="eyebrow">01 / Between two worlds</div>
+          <h2>
+            From sand to <em>evergreen.</em>
+          </h2>
+          <Journey
+            backdrop={<Illustration art={vista("home")} />}
+            chapters={scenes}
+          />
+        </section>
+        <section id="projects" className="evidence">
+          <div>
+            <div className="eyebrow">02 / Selected work</div>
+            <h2>
+              Systems <em>&amp;</em> people.
+            </h2>
+          </div>
+          <div className="evidence-grid">
+            <article>
+              <h3>Engineering</h3>
+              <Link
+                prefetch={false}
+                href="/projects/running-start-support-portal"
+              >
+                Running Start Support Portal ↗
+              </Link>
+              <p>
+                Searchable FAQs for students. I developed REST APIs and MySQL
+                data structures and led deployment with a four-person team.
+              </p>
+              <Link prefetch={false} href="/projects/salamander-tracker">
+                Salamander Tracker ↗
+              </Link>
+              <p>Computer vision and frame analysis for ecological research.</p>
+            </article>
+            <article>
+              <h3>Operations</h3>
+              <Link
+                prefetch={false}
+                href="/operations/campus-program-event-delivery"
+              >
+                Campus program delivery ↗
+              </Link>
+              <p>
+                At Green River College I planned 35+ programs a year, managed
+                $45,000 in annual budgets and coordinated teams of 15+.
+              </p>
+              <Link
+                prefetch={false}
+                href="/operations/international-protocol-guest-operations"
+              >
+                International protocol ↗
+              </Link>
+              <p>
+                Guest services, accreditation and scheduling at Expo 2020 Dubai.
+              </p>
+            </article>
+          </div>
+          <div id="experience" className="board">
+            <span>Career departures &nbsp; / &nbsp; Selected roles</span>
+            {roles.map(([year, org, role]) => (
+              <Link prefetch={false} key={org} href="/experience">
+                <span>{year}</span>
+                <strong>{org}</strong>
+                <span>{role}</span>
+                <b>↗</b>
+              </Link>
             ))}
           </div>
         </section>
-
-        <section id="experience" className="content-section home-experience">
-          <div className="page-container">
-            <div className="section-heading">
-              <div>
-                <h2>Experience</h2>
-              </div>
-              <Link href="/experience" className="section-link">
-                View full experience <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
-            <div className="selected-roles">
-              {featuredExperience.map((item) => (
-                <article className="selected-role" key={item.id}>
-                  <div>
-                    <h3>{item.role}</h3>
-                    <p>{item.company}</p>
-                    <p className="role-highlight">{item.homepageHighlight}</p>
-                    <ul
-                      className="tag-list role-tags"
-                      aria-label={`${item.company} technologies and focus`}
-                    >
-                      {item.homepageTags.map((tag) => (
-                        <li key={tag}>{tag}</li>
-                      ))}
-                    </ul>
-                    {item.operationsCaseStudyId && (
-                      <Link
-                        className="experience-case-link"
-                        href={`/operations/${item.operationsCaseStudyId}`}
-                        aria-label={`Related operations case study for ${item.role}`}
-                      >
-                        Related operations case study{" "}
-                        <span aria-hidden="true">↗</span>
-                      </Link>
-                    )}
-                  </div>
-                  <span>{item.date}</span>
-                </article>
-              ))}
-            </div>
-            <p className="operations-pathway-note home-operations-link">
-              For program delivery and international operations, see the{" "}
-              <Link href="/operations">
-                Operations &amp; Leadership case studies
-              </Link>
-              .
+        <section className="chapter" id="journey">
+          <div>
+            <div className="eyebrow">03 / Class of 2026</div>
+            <h2>
+              From campus
+              <br />
+              to <em>the stage.</em>
+            </h2>
+            <p>
+              In June 2026 I graduated from Green River College with a Bachelor
+              of Applied Science in Software Development. I also had the
+              opportunity to speak at commencement.
             </p>
+            <button className="pill" data-open="Memories">
+              Open the album ↗
+            </button>
           </div>
+          <figure>
+            <Image
+              unoptimized
+              width={1600}
+              height={1067}
+              src="/images/graduation-celebration-optimized.webp"
+              loading="lazy"
+              alt="Alston waving from the commencement stage"
+            />
+            <figcaption>
+              Green River College · Commencement speaker · 2026
+            </figcaption>
+          </figure>
         </section>
-
-        <section
-          id="about"
-          className="page-container compact-about content-section"
-        >
-          <div>
-            <p className="eyebrow">A little about me</p>
-            <h2>About Me</h2>
-          </div>
-          <div>
-            <p>
-              Born and raised in Dubai, I later moved to Washington State. I
-              studied communication in Dubai, worked in international events,
-              then built a career across software development, enterprise
-              technology, and campus programs.
-            </p>
-            <p>
-              I was Green River College&apos;s Commencement Speaker in 2026 and
-              received its Student Civic Leadership Award in 2024.{" "}
-            </p>
-            <Link href="/about" className="section-link">
-              More about my story &amp; leadership{" "}
-              <span aria-hidden="true">↗</span>
+        <section className="invitation">
+          <div className="eyebrow">04 / Beyond the résumé</div>
+          <h2>Take the scenic route.</h2>
+          <div className="tickets">
+            <Link prefetch={false} href="/guide">
+              <Illustration art={plate("Bookshelf")} />
+              Field Guide ↗
             </Link>
+            <Link prefetch={false} href="/os">
+              <Illustration art={icon("Terminal")} />
+              Alston OS ↗
+            </Link>
+            <button data-open="Arcade">
+              <Illustration art={icon("Arcade")} />
+              Arcade ↗
+            </button>
+            <button data-open="Passport">
+              <Illustration art={icon("Passport")} />
+              Passport ↗
+            </button>
           </div>
-        </section>
-
-        <section id="resumes" className="content-section home-resumes">
-          <div className="page-container resume-inline">
-            <div>
-              <p className="eyebrow">For recruiters</p>
-              <h2>Resumes</h2>
-            </div>
-            <div className="resume-inline-links">
-              {resumes.map((resume) => (
-                <a
-                  key={resume.id}
-                  href={resume.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`View ${resume.title.toLowerCase()}`}
-                >
-                  {resume.title.replace(" Resume", "")}{" "}
-                  <span aria-hidden="true">↗</span>
-                </a>
-              ))}
-              <Link href="/resumes">
-                View and download <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="contact"
-          className="page-container contact-inline content-section"
-        >
-          <div>
-            <p className="eyebrow">Get in touch</p>
-            <h2>Contact</h2>
-          </div>
-          <p>
-            For work, collaboration, or a conversation, reach me by email or
-            connect on a professional profile.
-          </p>
-          <nav aria-label="Contact links" className="inline-links">
-            <a href="mailto:alstondsouza35@gmail.com">Email</a>
-            <a
-              href={profile.links.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a
-              href={profile.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-            <Link href="/contact">Contact form</Link>
-          </nav>
+          <button className="pill" data-surprise>
+            ⚄ &nbsp; Pick my next stop
+          </button>
         </section>
       </main>
-      <Footer />
-    </>
+      <End />
+      <Illustration art={noise} />
+    </div>
   );
 }
