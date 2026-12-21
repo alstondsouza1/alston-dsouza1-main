@@ -404,7 +404,7 @@ function lab() {
   inside.innerHTML = `<div class="eyebrow">Lab 01 / Computer vision</div><h2>Find the foreground.</h2>
  <p>Turn a hand-drawn landscape into a mask. Pixels darker than your threshold become ink. Try separating the trees from the ridge.</p>
  <canvas width="720" height="240" aria-label="Original landscape at left and its thresholded silhouette at right"></canvas>
- <label>Threshold <output id="result"></output><input id="threshold" type="range" min="0" max="255" value="119"></label>
+ <label for="lab-threshold">Threshold <output id="lab-threshold-value">119</output><input id="lab-threshold" type="range" aria-describedby="lab-threshold-value" min="0" max="255" value="119"></label>
  <p>Inspired by image processing in <a href="/projects/salamander-tracker">Salamander Tracker ↗</a>. This simplified demo uses no research footage.</p>`;
   const ctx = $("canvas").getContext("2d");
   const sky = ctx.createLinearGradient(0, 0, 0, 220);
@@ -449,7 +449,7 @@ function lab() {
     mask = ctx.createImageData(360, 240);
   function draw() {
     let dark = 0;
-    const val = Number($("#threshold").value);
+    const val = Number($("#lab-threshold").value);
     for (let i = 0; i < source.length; i += 4) {
       const on =
         source[i] * 0.2126 + source[i + 1] * 0.7152 + source[i + 2] * 0.0722 <
@@ -459,10 +459,10 @@ function lab() {
       mask.data[i + 3] = 255;
     }
     ctx.putImageData(mask, 360, 0);
-    $("#result").textContent =
+    $("#lab-threshold-value").textContent =
       val + " / 255 · " + Math.round((dark * 100) / 86400) + "% ink";
   }
-  $("#threshold").oninput = draw;
+  $("#lab-threshold").oninput = draw;
   draw();
 }
 function kickoff() {

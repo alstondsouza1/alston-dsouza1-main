@@ -50,6 +50,8 @@ describe("creative routes and interactions", () => {
 });
 
 import { commands, destinations } from "@/components/studio/destinations";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 describe("command palette", () => {
   it("offers direct professional routes without requiring creative apps", () => {
     expect(commands("Work").map((key) => destinations[key])).toEqual([
@@ -65,5 +67,30 @@ describe("command palette", () => {
     expect(commands("Search", " gOLf ")).toEqual(["Golf"]);
     expect(commands("Search", "oper")).toEqual(["Operations"]);
     expect(commands("Search", "<script>")).toEqual([]);
+  });
+});
+
+describe("Coding Lab threshold control", () => {
+  const source = readFileSync(
+    fileURLToPath(
+      new URL("../src/components/studio/panels.js", import.meta.url)
+    ),
+    "utf8"
+  );
+  const markup = source.slice(
+    source.indexOf("function lab()"),
+    source.indexOf("function kickoff()")
+  );
+  it("associates a visible label and description with the slider", () => {
+    expect(markup).toMatch(/<label for="lab-threshold">Threshold/);
+    expect(markup).toMatch(
+      /<input id="lab-threshold" type="range" aria-describedby="lab-threshold-value"/
+    );
+    expect(markup).toMatch(/<output id="lab-threshold-value">119<\/output>/);
+  });
+  it("keeps one stable ID and updates the value when adjusted", () => {
+    expect((markup.match(/id="lab-threshold"/g) ?? []).length).toBe(1);
+    expect(source).toContain('$("#lab-threshold").oninput = draw');
+    expect(source).toContain('$("#lab-threshold-value").textContent');
   });
 });
